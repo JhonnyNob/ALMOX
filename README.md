@@ -4,8 +4,6 @@ Sistema web de controle de almoxarifado, com app mobile para registrar retiradas
 
 O ALMOX cadastra materiais, registra entradas, saídas e devoluções, mostra o valor do estoque e avisa quando um item fica abaixo do mínimo. Foi feito para ser genérico: serve para qualquer almoxarifado com pequenos ajustes.
 
-> 📄 Esta documentação também está em PDF: [docs/ALMOX-Documentacao.pdf](docs/ALMOX-Documentacao.pdf).
-
 ## Sumário
 
 - [Funcionalidades](#funcionalidades)
