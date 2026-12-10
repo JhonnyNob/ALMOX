@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "AlmoxarifadoMobile",
+    "slug": "AlmoxarifadoMobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.jhonnynobsteam.AlmoxarifadoMobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "./plugins/permitir-http",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permitir que o ALMOX use a câmera para ler QR Codes."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "faa59735-5d12-41f8-a1fe-11f22fc4700a"
+      }
+    },
+    "owner": "jhonnynobs-team"
+  }
+}

@@ -14,6 +14,13 @@ const contadorSaidas = document.getElementById("contador-saidas");
 const exportarTipo = document.getElementById("exportar-tipo");
 const exportarFormato = document.getElementById("exportar-formato");
 const btnExportar = document.getElementById("btn-exportar");
+const btnAbaixoMinimo = document.getElementById("btn-abaixo-minimo");
+let filtroAbaixoMinimo = false;
+const listaDevolucoes = document.getElementById("lista-devolucoes");
+const buscaDevolucoes = document.getElementById("busca-devolucoes");
+const dataInicialDevolucoes = document.getElementById("data-inicial-devolucoes");
+const dataFinalDevolucoes = document.getElementById("data-final-devolucoes");
+const contadorDevolucoes = document.getElementById("contador-devolucoes");
 
 function normalizarTexto(texto) {
   return String(texto || "")
@@ -116,220 +123,177 @@ function dentroDoPeriodo(movimentacao, dataInicial, dataFinal) {
   return true;
 }
 
-function obterDadosEstoque(movimentacao) {
-  const pnMovimentacao = normalizarTexto(movimentacao.pn);
-
-  const baseIdMovimentacao = String(movimentacao.base_id || "");
-
-  const item = itensEstoque.find((estoque) => {
-    const mesmoPn = normalizarTexto(estoque.pn) === pnMovimentacao;
-
-    const mesmaBase = String(estoque.base_id || "") === baseIdMovimentacao;
-
-    return mesmoPn && mesmaBase;
-  });
-
-  if (!item) {
-    return {
-      vlr_unit: Number(movimentacao.custo || 0),
-      prat: movimentacao.prat || "—",
-    };
-  }
-
-  return {
-    vlr_unit: Number(item.vlr_unit || 0),
-
-    prat: item.prat || "—",
-  };
-}
-
+// Estoque atual e mínimo do item, para o filtro "Abaixo do mínimo".
 function enriquecerMovimentacoes() {
+  const porPn = new Map(itensEstoque.map((item) => [item.pn, item]));
+
   movimentacoes = movimentacoes.map((movimentacao) => {
-    const estoque = obterDadosEstoque(movimentacao);
+    const item = porPn.get(movimentacao.pn);
+    const minimo = Number(item?.min || 0);
 
     return {
       ...movimentacao,
-      vlr_unit_saida: estoque.vlr_unit,
-      prat_saida: estoque.prat,
+      estoque_atual: item ? Number(item.quantidade) : null,
+      minimo_atual: minimo > 0 ? minimo : null,
     };
   });
 }
 
-function renderizarEntradas(lista) {
-  listaEntradas.innerHTML = "";
+// Uma linha na ordem das colunas da tabela, do Excel e do PDF.
+// VALOR UNIT é o valor do item no momento da movimentação.
+function linhaMovimentacao(item, comMinimo = false) {
+  const quantidade = Number(item.quantidade || 0);
+  const valorUnitario = Number(item.custo || 0);
 
-  contadorEntradas.textContent =
-    lista.length === 1
-      ? "1 entrada encontrada"
-      : `${lista.length} entradas encontradas`;
+  return {
+    "DATA E HORA": formatarData(item.data_hora),
+    ITEM: item.nome || "",
+    PN: item.pn || "",
+    QTD: quantidade,
+    "VALOR UNIT": valorUnitario,
+    "VALOR TOTAL": quantidade * valorUnitario,
+    ...(comMinimo ? { ESTOQUE: item.estoque_atual, "MÍN": item.minimo_atual } : {}),
+  };
+}
 
-  if (lista.length === 0) {
-    mostrarEstadoVazio(
-      listaEntradas,
-      9,
-      "Nenhuma entrada encontrada",
-      "As entradas registradas aparecerão aqui.",
-    );
-
-    return;
-  }
-
-  lista.forEach((movimentacao) => {
-    const tr = document.createElement("tr");
-
-    const quantidade = Number(movimentacao.quantidade || 0);
-
-    const custo = Number(movimentacao.custo || 0);
-
-    const valorTotal = quantidade * custo;
-
-    tr.appendChild(criarCelula(formatarData(movimentacao.data_hora)));
-
-    tr.appendChild(criarCelula(movimentacao.nf || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.nome || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.pn || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.tipo_motor || "—"));
-
-    tr.appendChild(
-      criarCelula(quantidade.toLocaleString("pt-BR"), "text-right"),
-    );
-
-    tr.appendChild(criarCelula(formatarMoeda(custo), "text-right"));
-
-    tr.appendChild(criarCelula(formatarMoeda(valorTotal), "text-right"));
-
-    tr.appendChild(criarCelula(movimentacao.base || "—"));
-
-    listaEntradas.appendChild(tr);
+function linhaTexto(item, comMinimo = false) {
+  return Object.entries(linhaMovimentacao(item, comMinimo)).map(([coluna, valor]) => {
+    if (coluna === "VALOR UNIT" || coluna === "VALOR TOTAL") return formatarMoeda(valor);
+    if (typeof valor === "number") return valor.toLocaleString("pt-BR");
+    return valor || "—";
   });
 }
 
-function renderizarSaidas(lista) {
-  listaSaidas.innerHTML = "";
+function renderizarLista(lista, destino, comMinimo = false) {
+  destino.innerHTML = "";
 
-  contadorSaidas.textContent =
-    lista.length === 1
-      ? "1 saída encontrada"
-      : `${lista.length} saídas encontradas`;
-
-  if (lista.length === 0) {
-    mostrarEstadoVazio(
-      listaSaidas,
-      10,
-      "Nenhuma saída encontrada",
-      "As saídas registradas aparecerão aqui.",
-    );
-
-    return;
-  }
-
-  lista.forEach((movimentacao) => {
+  lista.forEach((item) => {
     const tr = document.createElement("tr");
+    const textos = linhaTexto(item, comMinimo);
+    const devolvido = Number(item.devolvido || 0);
 
-    const quantidade = Number(movimentacao.quantidade || 0);
+    if (item.tipo === "saida" && devolvido) {
+      textos[3] += ` (${devolvido} devolvida${devolvido > 1 ? "s" : ""})`;
+    }
 
-    const valorUnitario = Number(movimentacao.vlr_unit_saida || 0);
+    textos.forEach((texto, indice) => {
+      tr.appendChild(criarCelula(texto, indice >= 3 ? "text-right" : ""));
+    });
 
-    const valorTotal = quantidade * valorUnitario;
-
-    tr.appendChild(criarCelula(formatarData(movimentacao.data_hora)));
-
-    tr.appendChild(criarCelula(movimentacao.nome || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.pn || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.tipo_motor || "—"));
-
-    tr.appendChild(
-      criarCelula(quantidade.toLocaleString("pt-BR"), "text-right"),
-    );
-
-    tr.appendChild(criarCelula(formatarMoeda(valorUnitario), "text-right"));
-
-    tr.appendChild(criarCelula(formatarMoeda(valorTotal), "text-right"));
-
-    tr.appendChild(criarCelula(movimentacao.prat_saida || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.centro_consumo || "—"));
-
-    tr.appendChild(criarCelula(movimentacao.base || "—"));
-
-    listaSaidas.appendChild(tr);
+    destino.appendChild(tr);
   });
+}
+
+function filtrarPorTipo(tipo, busca, dataInicial, dataFinal) {
+  const termo = normalizarTexto(busca.value);
+
+  return movimentacoes.filter(
+    (item) =>
+      item.tipo === tipo &&
+      (!termo || [item.pn, item.nome].some((campo) => normalizarTexto(campo).includes(termo))) &&
+      dentroDoPeriodo(item, dataInicial.value, dataFinal.value),
+  );
 }
 
 function obterEntradasFiltradas() {
-  const busca = normalizarTexto(buscaEntradas.value);
+  return filtrarPorTipo("entrada", buscaEntradas, dataInicialEntradas, dataFinalEntradas);
+}
 
-  return movimentacoes.filter((item) => {
-    if (item.tipo !== "entrada") {
-      return false;
-    }
-
-    const pn = normalizarTexto(item.pn);
-
-    const nome = normalizarTexto(item.nome);
-
-    const nf = normalizarTexto(item.nf);
-
-    const tipoMotor = normalizarTexto(item.tipo_motor);
-
-    const correspondeBusca =
-      !busca ||
-      pn.includes(busca) ||
-      nome.includes(busca) ||
-      nf.includes(busca) ||
-      tipoMotor.includes(busca);
-
-    return (
-      correspondeBusca &&
-      dentroDoPeriodo(item, dataInicialEntradas.value, dataFinalEntradas.value)
-    );
-  });
+function obterDevolucoesFiltradas() {
+  return filtrarPorTipo("devolucao", buscaDevolucoes, dataInicialDevolucoes, dataFinalDevolucoes);
 }
 
 function obterSaidasFiltradas() {
-  const busca = normalizarTexto(buscaSaidas.value);
+  const saidas = filtrarPorTipo("saida", buscaSaidas, dataInicialSaidas, dataFinalSaidas);
 
-  return movimentacoes.filter((item) => {
-    if (item.tipo !== "saida") {
+  if (!filtroAbaixoMinimo) {
+    return saidas;
+  }
+
+  // Lista de compras: uma linha por item, com a saída mais recente.
+  const vistos = new Set();
+
+  return saidas.filter((item) => {
+    if (
+      item.minimo_atual === null ||
+      item.estoque_atual >= item.minimo_atual ||
+      vistos.has(item.pn)
+    ) {
       return false;
     }
 
-    const pn = normalizarTexto(item.pn);
+    vistos.add(item.pn);
 
-    const nome = normalizarTexto(item.nome);
-
-    const tipoMotor = normalizarTexto(item.tipo_motor);
-
-    const centro = normalizarTexto(item.centro_consumo);
-
-    const base = normalizarTexto(item.base);
-
-    const correspondeBusca =
-      !busca ||
-      pn.includes(busca) ||
-      nome.includes(busca) ||
-      tipoMotor.includes(busca) ||
-      centro.includes(busca) ||
-      base.includes(busca);
-
-    return (
-      correspondeBusca &&
-      dentroDoPeriodo(item, dataInicialSaidas.value, dataFinalSaidas.value)
-    );
+    return true;
   });
 }
 
+function contar(lista, singular, plural) {
+  return lista.length === 1 ? `1 ${singular}` : `${lista.length} ${plural}`;
+}
+
 function filtrarEntradas() {
-  renderizarEntradas(obterEntradasFiltradas());
+  const lista = obterEntradasFiltradas();
+
+  contadorEntradas.textContent = contar(lista, "entrada encontrada", "entradas encontradas");
+
+  if (!lista.length) {
+    return mostrarEstadoVazio(listaEntradas, 6, "Nenhuma entrada encontrada", "As entradas registradas aparecerão aqui.");
+  }
+
+  renderizarLista(lista, listaEntradas);
 }
 
 function filtrarSaidas() {
-  renderizarSaidas(obterSaidasFiltradas());
+  const lista = obterSaidasFiltradas();
+
+  contadorSaidas.textContent = filtroAbaixoMinimo
+    ? contar(lista, "item abaixo do mínimo", "itens abaixo do mínimo")
+    : contar(lista, "saída encontrada", "saídas encontradas");
+
+  if (!lista.length) {
+    return mostrarEstadoVazio(
+      listaSaidas,
+      filtroAbaixoMinimo ? 8 : 6,
+      filtroAbaixoMinimo ? "Nenhum item abaixo do mínimo" : "Nenhuma saída encontrada",
+      filtroAbaixoMinimo
+        ? "Nenhum item retirado neste filtro precisa de compra."
+        : "As saídas registradas aparecerão aqui.",
+    );
+  }
+
+  renderizarLista(lista, listaSaidas, filtroAbaixoMinimo);
+}
+
+function filtrarDevolucoes() {
+  const lista = obterDevolucoesFiltradas();
+
+  contadorDevolucoes.textContent = contar(lista, "devolução encontrada", "devoluções encontradas");
+
+  if (!lista.length) {
+    return mostrarEstadoVazio(listaDevolucoes, 6, "Nenhuma devolução encontrada", "As devoluções registradas aparecerão aqui.");
+  }
+
+  renderizarLista(lista, listaDevolucoes);
+}
+
+function alternarAbaixoMinimo() {
+  filtroAbaixoMinimo = !filtroAbaixoMinimo;
+
+  btnAbaixoMinimo.setAttribute("aria-pressed", String(filtroAbaixoMinimo));
+  btnAbaixoMinimo.textContent = filtroAbaixoMinimo
+    ? "Mostrar todas as saídas"
+    : "Abaixo do mínimo";
+
+  document.querySelectorAll(".coluna-minimo").forEach((coluna) => {
+    coluna.hidden = !filtroAbaixoMinimo;
+  });
+
+  if (filtroAbaixoMinimo) {
+    exportarTipo.value = "saida";
+  }
+
+  filtrarSaidas();
 }
 
 function obterNomeArquivo(tipo, formato) {
@@ -353,66 +317,14 @@ function gerarExcel(tipo, lista) {
     return;
   }
 
-  let dados = [];
-
-  if (tipo === "entrada") {
-    dados = lista.map((item) => ({
-      "DATA E HORA": formatarData(item.data_hora),
-
-      NF: item.nf || "",
-
-      ITEM: item.nome || "",
-
-      PN: item.pn || "",
-
-      TIPO: item.tipo_motor || "",
-
-      QTD: Number(item.quantidade || 0),
-
-      "VLR UNIT": Number(item.custo || 0),
-
-      "VLR TOTAL": Number(item.quantidade || 0) * Number(item.custo || 0),
-
-      BASE: item.base || "",
-    }));
-  } else {
-    dados = lista.map((item) => {
-      const valorUnitario = Number(item.vlr_unit_saida || 0);
-
-      const quantidade = Number(item.quantidade || 0);
-
-      return {
-        "DATA E HORA": formatarData(item.data_hora),
-
-        ITEM: item.nome || "",
-
-        PN: item.pn || "",
-
-        TIPO: item.tipo_motor || "",
-
-        QTD: quantidade,
-
-        "VLR UNIT": valorUnitario,
-
-        "VLR TOTAL": quantidade * valorUnitario,
-
-        PRAT: item.prat_saida || "",
-
-        "CENTRO DE CONSUMO": item.centro_consumo || "",
-
-        BASE: item.base || "",
-      };
-    });
-  }
-
-  const worksheet = XLSX.utils.json_to_sheet(dados);
-
+  const comMinimo = tipo === "saida" && filtroAbaixoMinimo;
+  const worksheet = XLSX.utils.json_to_sheet(lista.map((item) => linhaMovimentacao(item, comMinimo)));
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(
     workbook,
     worksheet,
-    tipo === "entrada" ? "Entradas" : "Saidas",
+    { entrada: "Entradas", saida: "Saidas", devolucao: "Devolucoes" }[tipo],
   );
 
   XLSX.writeFile(workbook, obterNomeArquivo(tipo, "xlsx"));
@@ -437,14 +349,7 @@ function gerarPDF(tipo, lista) {
   }
 
   const { jsPDF } = window.jspdf;
-
-  const doc = new jsPDF({
-    orientation: "landscape",
-
-    unit: "mm",
-
-    format: "a4",
-  });
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
 
   if (typeof doc.autoTable !== "function") {
     alert("O módulo de tabelas do PDF não foi carregado corretamente.");
@@ -452,132 +357,35 @@ function gerarPDF(tipo, lista) {
     return;
   }
 
-  const titulo =
-    tipo === "entrada" ? "Histórico de Entradas" : "Histórico de Saídas";
+  const comMinimo = tipo === "saida" && filtroAbaixoMinimo;
+
+  const titulo = comMinimo
+    ? "Itens abaixo do estoque mínimo"
+    : {
+        entrada: "Histórico de Entradas",
+        saida: "Histórico de Saídas",
+        devolucao: "Histórico de Devoluções",
+      }[tipo];
 
   doc.setFontSize(16);
-
   doc.text(removerAcentos(titulo), 14, 15);
 
   doc.setFontSize(9);
-
-  doc.text(
-    removerAcentos(`Gerado em ${new Date().toLocaleString("pt-BR")}`),
-    14,
-    21,
-  );
-
-  let head;
-  let body;
-
-  if (tipo === "entrada") {
-    head = [
-      [
-        "DATA E HORA",
-        "NF",
-        "ITEM",
-        "PN",
-        "TIPO",
-        "QTD",
-        "VLR UNIT",
-        "VLR TOTAL",
-        "BASE",
-      ],
-    ];
-
-    body = lista.map((item) => [
-      removerAcentos(formatarData(item.data_hora)),
-
-      removerAcentos(item.nf || "—"),
-
-      removerAcentos(item.nome || "—"),
-
-      removerAcentos(item.pn || "—"),
-
-      removerAcentos(item.tipo_motor || "—"),
-
-      Number(item.quantidade || 0).toLocaleString("pt-BR"),
-
-      formatarMoeda(item.custo),
-
-      formatarMoeda(Number(item.quantidade || 0) * Number(item.custo || 0)),
-
-      removerAcentos(item.base || "—"),
-    ]);
-  } else {
-    head = [
-      [
-        "DATA E HORA",
-        "ITEM",
-        "PN",
-        "TIPO",
-        "QTD",
-        "VLR UNIT",
-        "VLR TOTAL",
-        "PRAT",
-        "CENTRO DE CONSUMO",
-        "BASE",
-      ],
-    ];
-
-    body = lista.map((item) => {
-      const valorUnitario = Number(item.vlr_unit_saida || 0);
-
-      const quantidade = Number(item.quantidade || 0);
-
-      return [
-        removerAcentos(formatarData(item.data_hora)),
-
-        removerAcentos(item.nome || "—"),
-
-        removerAcentos(item.pn || "—"),
-
-        removerAcentos(item.tipo_motor || "—"),
-
-        quantidade.toLocaleString("pt-BR"),
-
-        formatarMoeda(valorUnitario),
-
-        formatarMoeda(quantidade * valorUnitario),
-
-        removerAcentos(item.prat_saida || "—"),
-
-        removerAcentos(item.centro_consumo || "—"),
-
-        removerAcentos(item.base || "—"),
-      ];
-    });
-  }
+  doc.text(removerAcentos(`Gerado em ${new Date().toLocaleString("pt-BR")}`), 14, 21);
 
   doc.autoTable({
-    head,
-    body,
-
+    head: [Object.keys(linhaMovimentacao({}, comMinimo)).map(removerAcentos)],
+    body: lista.map((item) => linhaTexto(item, comMinimo).map(removerAcentos)),
     startY: 27,
-
-    styles: {
-      fontSize: 6.5,
-      cellPadding: 1.8,
-    },
-
-    headStyles: {
-      fontSize: 6.5,
-    },
-
-    margin: {
-      left: 8,
-      right: 8,
-    },
-
-    horizontalPageBreak: true,
-
-    horizontalPageBreakRepeat: 1,
+    styles: { fontSize: 7, cellPadding: 1.8 },
+    headStyles: { fontSize: 7 },
+    margin: { left: 8, right: 8 },
   });
 
   doc.save(obterNomeArquivo(tipo, "pdf"));
 }
 
-function desenharCabecalhoNota(doc, numeroDocumento, data) {
+function desenharCabecalhoNota(doc, numeroDocumento, data, tituloDocumento) {
   doc.setDrawColor(0);
   doc.setLineWidth(0.5);
 
@@ -595,7 +403,7 @@ function desenharCabecalhoNota(doc, numeroDocumento, data) {
 
   doc.setFontSize(7);
 
-  doc.text("DOCUMENTO DE SAÍDA", 145, 17);
+  doc.text(tituloDocumento, 145, 17);
 
   doc.setFontSize(12);
   doc.setFont(undefined, "bold");
@@ -621,7 +429,26 @@ function desenharCabecalhoNota(doc, numeroDocumento, data) {
   doc.setFont(undefined, "normal");
 }
 
-function gerarNotaFiscal(lista) {
+const TEXTOS_NOTA = {
+  saida: {
+    documento: "DOCUMENTO DE SAÍDA",
+    materiais: "MATERIAIS DA SAÍDA",
+    responsavel: "Responsável pela saída",
+    recebedor: "Recebedor",
+    arquivo: "nota-saida",
+  },
+  devolucao: {
+    documento: "DOCUMENTO DE DEVOLUÇÃO",
+    materiais: "MATERIAIS DEVOLVIDOS",
+    responsavel: "Responsável pela devolução",
+    recebedor: "Recebido pelo almoxarifado",
+    arquivo: "nota-devolucao",
+  },
+};
+
+function gerarNotaFiscal(lista, tipo = "saida") {
+  const textos = TEXTOS_NOTA[tipo];
+
   if (
     typeof window.jspdf === "undefined" ||
     typeof window.jspdf.jsPDF !== "function"
@@ -632,240 +459,65 @@ function gerarNotaFiscal(lista) {
   }
 
   if (!lista.length) {
-    alert("Não existem saídas para gerar a nota.");
+    alert("Não existem registros para gerar a nota.");
 
     return;
   }
 
   const { jsPDF } = window.jspdf;
-
-  const doc = new jsPDF({
-    orientation: "portrait",
-
-    unit: "mm",
-
-    format: "a4",
-  });
-
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const primeiraMovimentacao = lista[0];
-
   const numeroDocumento = String(primeiraMovimentacao.id || 1).padStart(6, "0");
 
-  desenharCabecalhoNota(doc, numeroDocumento, primeiraMovimentacao.data_hora);
+  desenharCabecalhoNota(doc, numeroDocumento, primeiraMovimentacao.data_hora, textos.documento);
 
   doc.setFontSize(8);
   doc.setFont(undefined, "bold");
-
-  doc.text("ORIGEM / DESTINO", 12, 54);
-
+  doc.text(textos.materiais, 12, 54);
   doc.setFont(undefined, "normal");
 
-  const bases = [...new Set(lista.map((item) => item.base).filter(Boolean))];
-
-  const centros = [
-    ...new Set(lista.map((item) => item.centro_consumo).filter(Boolean)),
-  ];
-
-  doc.text(`Base(s): ${bases.length ? bases.join(", ") : "—"}`, 12, 60);
-
-  doc.text(
-    `Centro(s) de consumo: ${centros.length ? centros.join(", ") : "—"}`,
-    105,
-    60,
+  const valorTotalOperacao = lista.reduce(
+    (total, item) => total + linhaMovimentacao(item)["VALOR TOTAL"],
+    0,
   );
 
-  doc.setDrawColor(0);
-  doc.line(10, 64, 200, 64);
-
-  doc.setFont(undefined, "bold");
-
-  doc.setFontSize(8);
-
-  doc.text("MATERIAIS DA SAÍDA", 12, 71);
-
-  doc.setFont(undefined, "normal");
-
-  const corpo = [];
-
-  let valorTotalOperacao = 0;
-
-  lista.forEach((movimentacao) => {
-    const quantidade = Number(movimentacao.quantidade || 0);
-
-    const valorUnitario = Number(movimentacao.vlr_unit_saida || 0);
-
-    const valorTotal = quantidade * valorUnitario;
-
-    valorTotalOperacao += valorTotal;
-
-    corpo.push([
-      formatarData(movimentacao.data_hora),
-
-      movimentacao.nome || "—",
-
-      movimentacao.pn || "—",
-
-      movimentacao.tipo_motor || "—",
-
-      quantidade.toLocaleString("pt-BR"),
-
-      formatarMoeda(valorUnitario),
-
-      formatarMoeda(valorTotal),
-
-      movimentacao.prat_saida || "—",
-
-      movimentacao.centro_consumo || "—",
-
-      movimentacao.base || "—",
-    ]);
-  });
-
   doc.autoTable({
-    startY: 75,
-
-    head: [
-      [
-        "DATA",
-        "ITEM",
-        "PN",
-        "TIPO",
-        "QTD",
-        "VLR UNIT",
-        "VLR TOTAL",
-        "PRAT",
-        "CENTRO",
-        "BASE",
-      ],
-    ],
-
-    body: corpo,
-
-    styles: {
-      fontSize: 6,
-      cellPadding: 1.5,
-    },
-
-    headStyles: {
-      fontSize: 6,
-    },
-
-    margin: {
-      left: 8,
-      right: 8,
-    },
-
-    columnStyles: {
-      0: {
-        cellWidth: 23,
-      },
-
-      1: {
-        cellWidth: 30,
-      },
-
-      2: {
-        cellWidth: 18,
-      },
-
-      3: {
-        cellWidth: 19,
-      },
-
-      4: {
-        cellWidth: 10,
-      },
-
-      5: {
-        cellWidth: 20,
-      },
-
-      6: {
-        cellWidth: 20,
-      },
-
-      7: {
-        cellWidth: 14,
-      },
-
-      8: {
-        cellWidth: 24,
-      },
-
-      9: {
-        cellWidth: 18,
-      },
-    },
+    startY: 58,
+    head: [Object.keys(linhaMovimentacao({}))],
+    body: lista.map((item) => linhaTexto(item)),
+    styles: { fontSize: 7, cellPadding: 1.5 },
+    headStyles: { fontSize: 7 },
+    margin: { left: 8, right: 8 },
   });
 
   let y = doc.lastAutoTable.finalY + 10;
 
   doc.setFont(undefined, "bold");
-
   doc.setFontSize(9);
-
   doc.text("VALOR TOTAL DA OPERAÇÃO", 115, y);
-
   doc.setFontSize(12);
-
-  doc.text(formatarMoeda(valorTotalOperacao), 190, y, {
-    align: "right",
-  });
+  doc.text(formatarMoeda(valorTotalOperacao), 190, y, { align: "right" });
 
   y += 15;
 
   doc.setFont(undefined, "normal");
-
   doc.setFontSize(8);
-
   doc.text(`Quantidade de movimentações: ${lista.length}`, 12, y);
-
-  y += 6;
-
-  doc.text(
-    `Base(s) de origem: ${bases.length ? bases.join(", ") : "—"}`,
-    12,
-    y,
-  );
-
-  y += 6;
-
-  doc.text(
-    `Centro(s) de consumo: ${centros.length ? centros.join(", ") : "—"}`,
-    12,
-    y,
-  );
 
   y += 15;
 
   doc.setDrawColor(100);
-
   doc.line(20, y, 85, y);
-
   doc.line(115, y, 180, y);
-
   doc.setFontSize(7);
-
-  doc.text("Responsável pela saída", 52.5, y + 5, {
-    align: "center",
-  });
-
-  doc.text("Recebedor", 147.5, y + 5, {
-    align: "center",
-  });
-
+  doc.text(textos.responsavel, 52.5, y + 5, { align: "center" });
+  doc.text(textos.recebedor, 147.5, y + 5, { align: "center" });
   doc.setFontSize(6);
+  doc.text("Documento gerado pelo sistema ALMOX — sem validade fiscal.", 105, 285, {
+    align: "center",
+  });
 
-  doc.text(
-    "Documento gerado pelo sistema ALMOX — sem validade fiscal.",
-    105,
-    285,
-    {
-      align: "center",
-    },
-  );
-
-  doc.save(`nota-saida-${numeroDocumento}.pdf`);
+  doc.save(`${textos.arquivo}-${numeroDocumento}.pdf`);
 }
 
 function exportarHistorico() {
@@ -873,8 +525,11 @@ function exportarHistorico() {
 
   const formato = exportarFormato.value;
 
-  const lista =
-    tipo === "entrada" ? obterEntradasFiltradas() : obterSaidasFiltradas();
+  const lista = {
+    entrada: obterEntradasFiltradas,
+    saida: obterSaidasFiltradas,
+    devolucao: obterDevolucoesFiltradas,
+  }[tipo]();
 
   if (lista.length === 0) {
     alert("Não existem registros para exportar com os filtros atuais.");
@@ -889,13 +544,13 @@ function exportarHistorico() {
   }
 
   if (formato === "nota") {
-    if (tipo !== "saida") {
-      alert("A opção Nota fiscal está disponível somente para saídas.");
+    if (tipo === "entrada") {
+      alert("A opção Nota fiscal está disponível somente para saídas e devoluções.");
 
       return;
     }
 
-    gerarNotaFiscal(lista);
+    gerarNotaFiscal(lista, tipo);
 
     return;
   }
@@ -937,17 +592,18 @@ async function carregarHistorico() {
 
     filtrarEntradas();
     filtrarSaidas();
+    filtrarDevolucoes();
   } catch (erro) {
     mostrarEstadoVazio(
       listaEntradas,
-      9,
+      6,
       "Não foi possível carregar as entradas",
       "Verifique se a API está funcionando e tente novamente.",
     );
 
     mostrarEstadoVazio(
       listaSaidas,
-      10,
+      6,
       "Não foi possível carregar as saídas",
       "Verifique se a API está funcionando e tente novamente.",
     );
@@ -955,6 +611,15 @@ async function carregarHistorico() {
     contadorEntradas.textContent = "Erro ao carregar os dados";
 
     contadorSaidas.textContent = "Erro ao carregar os dados";
+
+    mostrarEstadoVazio(
+      listaDevolucoes,
+      6,
+      "Não foi possível carregar as devoluções",
+      "Verifique se a API está funcionando e tente novamente.",
+    );
+
+    contadorDevolucoes.textContent = "Erro ao carregar os dados";
 
     console.error("Erro ao carregar histórico:", erro);
   }
@@ -972,6 +637,14 @@ dataInicialSaidas.addEventListener("change", filtrarSaidas);
 
 dataFinalSaidas.addEventListener("change", filtrarSaidas);
 
+buscaDevolucoes.addEventListener("input", filtrarDevolucoes);
+
+dataInicialDevolucoes.addEventListener("change", filtrarDevolucoes);
+
+dataFinalDevolucoes.addEventListener("change", filtrarDevolucoes);
+
 btnExportar.addEventListener("click", exportarHistorico);
+
+btnAbaixoMinimo.addEventListener("click", alternarAbaixoMinimo);
 
 carregarHistorico();

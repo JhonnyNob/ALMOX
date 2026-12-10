@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Gerenciar Itens - ALMOX</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/adicionar.css" />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>ALMOX</h1>
+            <p>Controle de almoxarifado</p>
+          </div>
+        </div>
+
+        <nav class="main-navigation" aria-label="Navegação principal">
+          <a href="index.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+            <span>Dashboard</span>
+          </a>
+          <a href="adicionar.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg></span>
+            <span>Movimentar estoque</span>
+          </a>
+          <a href="gerenciar.html" class="nav-link active" aria-current="page">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+            <span>Gerenciar Itens</span>
+          </a>
+          <a href="pastas.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span>Pastas</span>
+          </a>
+          <a href="historico.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span>Histórico</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <div class="add-page">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">ESTOQUE</p>
+
+              <h2>Gerenciar Itens</h2>
+
+              <p class="page-description">
+                Cadastre, edite e remova os materiais do almoxarifado.
+              </p>
+            </div>
+          </header>
+
+          <div class="movement-tabs">
+            <button type="button" class="movement-tab active" data-tab="cadastrar">Cadastrar</button>
+            <button type="button" class="movement-tab" data-tab="edicao">Edição</button>
+            <button type="button" class="movement-tab" data-tab="remocao">Remoção</button>
+          </div>
+
+          <section id="cadastrar" class="movement-panel">
+            <form id="form-cadastrar" class="item-form" autocomplete="off">
+              <div class="form-card">
+                <div class="form-card-heading">
+                  <div class="form-step">01</div>
+
+                  <div>
+                    <h2>Cadastro de material</h2>
+
+                    <p>Informe os dados do novo material. A quantidade entra depois, em Movimentar estoque.</p>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="item-cadastrar"> ITEM <span>*</span> </label>
+
+                    <input type="text" id="item-cadastrar" name="nome" placeholder="Nome do material" list="lista-itens-cadastrar" maxlength="150" required />
+
+                    <datalist id="lista-itens-cadastrar"></datalist>
+
+                    <small> Comece a digitar para receber sugestões. </small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="pn-cadastrar"> PN <span>*</span> </label>
+
+                    <input type="text" id="pn-cadastrar" name="pn" placeholder="Part Number" list="lista-pn-cadastrar" maxlength="60" required />
+
+                    <datalist id="lista-pn-cadastrar"></datalist>
+
+                    <small> O PN identifica unicamente o material. </small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="vlr-unit-cadastrar"> VALOR UNIT </label>
+
+                    <div class="input-with-prefix">
+                      <span>R$</span>
+
+                      <input type="number" id="vlr-unit-cadastrar" name="vlr_unit" min="0" step="0.01" placeholder="0,00" />
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="min-cadastrar"> MIN </label>
+
+                    <input type="number" id="min-cadastrar" name="min" min="0" step="1" placeholder="Estoque mínimo" />
+
+                    <small> Abaixo disso o item entra em alerta. </small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <p>
+                    <span>*</span>
+                    Campos obrigatórios
+                  </p>
+
+                  <div>
+                    <button type="reset" class="button button-secondary">
+                      Limpar
+                    </button>
+
+                    <button type="submit" class="button button-primary">
+                      Cadastrar item
+                    </button>
+                  </div>
+                </div>
+
+                <div id="mensagem-cadastrar" class="form-message" hidden></div>
+              </div>
+            </form>
+          </section>
+
+          <section id="edicao" class="movement-panel" hidden>
+            <form id="form-edicao" class="item-form" autocomplete="off">
+              <div class="form-card">
+                <div class="form-card-heading">
+                  <div class="form-step">01</div>
+
+                  <div>
+                    <h2>Edição de material</h2>
+
+                    <p>Escolha o material pelo ITEM ou PN e altere os dados.</p>
+                  </div>
+                </div>
+
+                <input type="hidden" name="produto_id" />
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="item-edicao"> ITEM <span>*</span> </label>
+
+                    <input type="text" id="item-edicao" name="nome" placeholder="Nome do material" list="lista-itens-edicao" maxlength="150" required />
+
+                    <datalist id="lista-itens-edicao"></datalist>
+
+                    <small> Comece a digitar para receber sugestões. </small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="pn-edicao"> PN <span>*</span> </label>
+
+                    <input type="text" id="pn-edicao" name="pn" placeholder="Part Number" list="lista-pn-edicao" maxlength="60" required />
+
+                    <datalist id="lista-pn-edicao"></datalist>
+
+                    <small> O PN identifica unicamente o material. </small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="vlr-unit-edicao"> VALOR UNIT </label>
+
+                    <div class="input-with-prefix">
+                      <span>R$</span>
+
+                      <input type="number" id="vlr-unit-edicao" name="vlr_unit" min="0" step="0.01" placeholder="0,00" />
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="min-edicao"> MIN </label>
+
+                    <input type="number" id="min-edicao" name="min" min="0" step="1" placeholder="Estoque mínimo" />
+
+                    <small> Abaixo disso o item entra em alerta. </small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <p>
+                    <span>*</span>
+                    Campos obrigatórios
+                  </p>
+
+                  <div>
+                    <button type="reset" class="button button-secondary">
+                      Limpar
+                    </button>
+
+                    <button type="submit" class="button button-primary">
+                      Salvar alterações
+                    </button>
+                  </div>
+                </div>
+
+                <div id="mensagem-edicao" class="form-message" hidden></div>
+              </div>
+            </form>
+          </section>
+
+          <section id="remocao" class="movement-panel" hidden>
+            <form id="form-remocao" class="item-form" autocomplete="off">
+              <div class="form-card">
+                <div class="form-card-heading">
+                  <div class="form-step">01</div>
+
+                  <div>
+                    <h2>Remoção de material</h2>
+
+                    <p>Remove o material do cadastro, do estoque e do histórico.</p>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="item-remocao"> ITEM <span>*</span> </label>
+
+                    <input type="text" id="item-remocao" name="nome" placeholder="Nome do material" list="lista-itens-remocao" maxlength="150" required />
+
+                    <datalist id="lista-itens-remocao"></datalist>
+
+                    <small> Comece a digitar para receber sugestões. </small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="pn-remocao"> PN <span>*</span> </label>
+
+                    <input type="text" id="pn-remocao" name="pn" placeholder="Part Number" list="lista-pn-remocao" maxlength="60" required />
+
+                    <datalist id="lista-pn-remocao"></datalist>
+
+                    <small> O PN identifica unicamente o material. </small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <p>
+                    <span>*</span>
+                    Campos obrigatórios
+                  </p>
+
+                  <div>
+                    <button type="reset" class="button button-secondary">
+                      Limpar
+                    </button>
+
+                    <button type="submit" class="button button-primary">
+                      Remover material
+                    </button>
+                  </div>
+                </div>
+
+                <div id="mensagem-remocao" class="form-message" hidden></div>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <footer class="main-footer">
+          ALMOX
+          <span>•</span>
+          Controle de estoque
+        </footer>
+      </main>
+    </div>
+
+    <script src="js/comum.js"></script>
+    <script src="js/gerenciar.js"></script>
+  </body>
+</html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>ALMOX | Controle de Almoxarifado</title>
+    <title>Dashboard - ALMOX</title>
 
     <link rel="stylesheet" href="css/style.css" />
 
@@ -15,31 +15,34 @@
     <div class="app-layout">
       <aside class="sidebar">
         <div class="brand">
-          <h1>ALMOX</h1>
-          <p>Controle de almoxarifado</p>
+          <div>
+            <h1>ALMOX</h1>
+            <p>Controle de almoxarifado</p>
+          </div>
         </div>
 
-        <nav class="main-navigation">
-          <a href="index.html" class="nav-link active">
-            <span class="nav-icon">▣</span>
-            <span>Estoque</span>
+        <nav class="main-navigation" aria-label="Navegação principal">
+          <a href="index.html" class="nav-link active" aria-current="page">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+            <span>Dashboard</span>
           </a>
-
           <a href="adicionar.html" class="nav-link">
-            <span class="nav-icon">＋</span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg></span>
             <span>Movimentar estoque</span>
           </a>
-
+          <a href="gerenciar.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+            <span>Gerenciar Itens</span>
+          </a>
+          <a href="pastas.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span>Pastas</span>
+          </a>
           <a href="historico.html" class="nav-link">
-            <span class="nav-icon">↻</span>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <span>Histórico</span>
           </a>
         </nav>
-
-        <div class="sidebar-footer">
-          <p>ALMOX</p>
-          <span>Controle de estoque</span>
-        </div>
       </aside>
 
       <main class="main-content">
@@ -47,18 +50,11 @@
           <div>
             <p class="eyebrow">GERENCIAMENTO</p>
 
-            <h2>Estoque</h2>
+            <h2>Dashboard</h2>
 
             <p class="page-description">
               Consulte os materiais cadastrados e suas respectivas quantidades.
             </p>
-          </div>
-
-          <div class="header-actions">
-            <a href="adicionar.html" class="button button-primary">
-              <span>＋</span>
-              Movimentar estoque
-            </a>
           </div>
         </header>
 
@@ -119,9 +115,12 @@
                 type="search"
                 id="busca-produto"
                 class="search-input"
-                placeholder="Buscar por PN, nome, tipo ou base..."
+                placeholder="Buscar por PN ou nome, ou MIN..."
                 autocomplete="off"
+                list="sugestoes-busca"
               />
+
+              <datalist id="sugestoes-busca"></datalist>
             </label>
           </div>
 
@@ -129,25 +128,35 @@
             <table class="inventory-table">
               <thead>
                 <tr>
-                  <th>NF</th>
-                  <th>DATA</th>
+                  <th aria-sort="none">
+                    <button type="button" class="botao-ordenar" data-ordenar="data">
+                      DATA <span class="seta" aria-hidden="true"></span>
+                    </button>
+                  </th>
                   <th>ITEM</th>
                   <th>PN</th>
-                  <th>TIPO</th>
-                  <th class="text-right">QTD</th>
-                  <th>UF</th>
-                  <th class="text-right">VLR UNIT</th>
-                  <th class="text-right">VLR TOTAL</th>
-                  <th>PRAT</th>
-                  <th>BASE</th>
-                  <th class="text-right">MAX</th>
+                  <th class="text-right" aria-sort="none">
+                    <button type="button" class="botao-ordenar" data-ordenar="quantidade">
+                      QTD <span class="seta" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th class="text-right" aria-sort="none">
+                    <button type="button" class="botao-ordenar" data-ordenar="vlr_unit">
+                      VALOR UNIT <span class="seta" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th class="text-right" aria-sort="none">
+                    <button type="button" class="botao-ordenar" data-ordenar="vlr_total">
+                      VALOR TOTAL <span class="seta" aria-hidden="true"></span>
+                    </button>
+                  </th>
                   <th class="text-right">MIN</th>
                 </tr>
               </thead>
 
               <tbody id="lista-itens">
                 <tr>
-                  <td colspan="13" class="empty-state">
+                  <td colspan="7" class="empty-state">
                     <div class="empty-state-icon">⌕</div>
 
                     <strong> Carregando estoque... </strong>

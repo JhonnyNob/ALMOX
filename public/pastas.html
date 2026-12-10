@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Pastas - ALMOX</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/pastas.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>ALMOX</h1>
+            <p>Controle de almoxarifado</p>
+          </div>
+        </div>
+
+        <nav class="main-navigation" aria-label="Navegação principal">
+          <a href="index.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+            <span>Dashboard</span>
+          </a>
+          <a href="adicionar.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg></span>
+            <span>Movimentar estoque</span>
+          </a>
+          <a href="gerenciar.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+            <span>Gerenciar Itens</span>
+          </a>
+          <a href="pastas.html" class="nav-link active" aria-current="page">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span>Pastas</span>
+          </a>
+          <a href="historico.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span>Histórico</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">GERENCIAMENTO</p>
+
+            <h2>Pastas</h2>
+
+            <p class="page-description">
+              Agrupe itens em pastas e veja na hora quais estão esgotados.
+            </p>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" id="btn-novo-kit" class="button button-primary">
+              <span>＋</span>
+              Nova pasta
+            </button>
+          </div>
+        </header>
+
+        <section class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-heading">
+              <span class="summary-icon">#</span>
+              <span>Pastas cadastradas</span>
+            </div>
+            <p id="total-kits" class="summary-value">0</p>
+            <p class="summary-description">Total de pastas</p>
+          </article>
+
+          <article class="summary-card">
+            <div class="summary-heading">
+              <span class="summary-icon">!</span>
+              <span>Pastas em atenção</span>
+            </div>
+            <p id="total-atencao" class="summary-value">0</p>
+            <p class="summary-description">Algum item no mínimo ou zerado</p>
+          </article>
+
+          <article class="summary-card">
+            <div class="summary-heading">
+              <span class="summary-icon">✕</span>
+              <span>Pastas esgotadas</span>
+            </div>
+            <p id="total-esgotados" class="summary-value">0</p>
+            <p class="summary-description">Todos os itens no mínimo ou zerados</p>
+          </article>
+        </section>
+
+        <section class="inventory-section">
+          <div class="inventory-toolbar">
+            <div>
+              <h3>Minhas pastas</h3>
+              <p>Clique em uma pasta para ver os itens.</p>
+            </div>
+
+            <div class="kit-filtros">
+              <button type="button" id="filtro-todos" class="button button-secondary" aria-pressed="true">Todos</button>
+              <button type="button" id="filtro-esgotados" class="button button-secondary" aria-pressed="false">Esgotados</button>
+              <label class="search-wrapper">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="busca-kit" class="search-input" placeholder="Buscar pasta..." autocomplete="off" />
+              </label>
+            </div>
+          </div>
+
+          <div id="kits" class="kit-grid" aria-live="polite"></div>
+        </section>
+
+        <footer class="main-footer">
+          <span>ALMOX</span>
+          <span>•</span>
+          <span>Controle de estoque</span>
+        </footer>
+      </main>
+    </div>
+
+    <datalist id="lista-pn-kit"></datalist>
+
+    <dialog id="dialog-kit" class="kit-dialog">
+      <form id="form-kit" method="dialog">
+        <h3 id="dialog-kit-titulo">Nova pasta</h3>
+
+        <label>
+          NOME DA PASTA
+          <input type="text" id="kit-nome" class="form-control" maxlength="150" required />
+        </label>
+
+        <p id="kit-dialog-msg" class="kit-msg"></p>
+
+        <div class="dialog-botoes">
+          <button type="button" id="btn-excluir-kit" class="button button-secondary button-excluir" hidden>Excluir pasta</button>
+          <button type="button" id="btn-cancelar-kit" class="button button-secondary">Cancelar</button>
+          <button type="submit" class="button button-primary">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

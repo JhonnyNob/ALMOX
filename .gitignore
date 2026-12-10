@@ -1,2 +1,6 @@
 api/config/db.php
+api/config/telegram.php
 cadastrar_itens_yanmar.sql
+dist-windows/
+# Configuração local do Claude Code
+.claude/

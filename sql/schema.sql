@@ -1,63 +1,70 @@
-CREATE TABLE pastas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL
-);
+-- Estrutura do banco do ALMOX. Cria tudo do zero num banco vazio:
+--   mysql -u USUARIO -p NOME_DO_BANCO < sql/schema.sql
+-- Inclui só a base padrão, nenhum item.
 
-CREATE TABLE bases (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL UNIQUE
-);
+SET NAMES utf8mb4;
+-- As tabelas saem em ordem alfabética; as chaves estrangeiras são checadas no fim.
+SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE TABLE produtos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    pn VARCHAR(60) NOT NULL UNIQUE,
-    nome VARCHAR(150) NOT NULL,
-    tipo VARCHAR(50) NULL,
-    custo DECIMAL(12,2) NOT NULL DEFAULT 0,
-    pasta_id INT NULL,
-    FOREIGN KEY (pasta_id) REFERENCES pastas(id)
-);
+CREATE TABLE `bases` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nome` (`nome`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `estoque` (
+  `produto_id` int NOT NULL,
+  `base_id` int NOT NULL,
+  `quantidade` int NOT NULL DEFAULT '0',
+  `data` datetime DEFAULT NULL,
+  PRIMARY KEY (`produto_id`,`base_id`),
+  KEY `base_id` (`base_id`),
+  CONSTRAINT `estoque_ibfk_1` FOREIGN KEY (`produto_id`) REFERENCES `produtos` (`id`),
+  CONSTRAINT `estoque_ibfk_2` FOREIGN KEY (`base_id`) REFERENCES `bases` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `kit_itens` (
+  `kit_id` int NOT NULL,
+  `produto_id` int NOT NULL,
+  PRIMARY KEY (`kit_id`,`produto_id`),
+  KEY `produto_id` (`produto_id`),
+  CONSTRAINT `kit_itens_ibfk_1` FOREIGN KEY (`kit_id`) REFERENCES `kits` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `kit_itens_ibfk_2` FOREIGN KEY (`produto_id`) REFERENCES `produtos` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `kits` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(150) NOT NULL,
+  `base_id` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `base_id` (`base_id`),
+  CONSTRAINT `kits_ibfk_1` FOREIGN KEY (`base_id`) REFERENCES `bases` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `movimentacoes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `produto_id` int NOT NULL,
+  `base_id` int NOT NULL,
+  `tipo` enum('entrada','saida','ajuste','devolucao') NOT NULL,
+  `quantidade` int NOT NULL,
+  `custo` decimal(12,2) DEFAULT NULL,
+  `data_hora` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `saida_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `produto_id` (`produto_id`),
+  KEY `base_id` (`base_id`),
+  KEY `saida_id` (`saida_id`),
+  CONSTRAINT `movimentacoes_ibfk_1` FOREIGN KEY (`produto_id`) REFERENCES `produtos` (`id`),
+  CONSTRAINT `movimentacoes_ibfk_2` FOREIGN KEY (`base_id`) REFERENCES `bases` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `produtos` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `pn` varchar(60) NOT NULL,
+  `nome` varchar(150) NOT NULL,
+  `custo` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `estoque_minimo` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `pn` (`pn`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE estoque (
-    produto_id INT NOT NULL,
-    base_id INT NOT NULL,
-    quantidade INT NOT NULL DEFAULT 0,
-    PRIMARY KEY (produto_id, base_id),
-    FOREIGN KEY (produto_id) REFERENCES produtos(id),
-    FOREIGN KEY (base_id) REFERENCES bases(id)
-);
+-- Base única onde o estoque fica. As telas não mostram bases.
+INSERT INTO `bases` VALUES (1,'Principal');
 
-CREATE TABLE movimentacoes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    produto_id INT NOT NULL,
-    base_id INT NOT NULL,
-    tipo ENUM('entrada','saida','ajuste') NOT NULL,
-    quantidade INT NOT NULL,
-    custo DECIMAL(12,2) NULL,
-    nf VARCHAR(60) NULL,
-    centro_consumo VARCHAR(150) NULL,
-    data_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (produto_id) REFERENCES produtos(id),
-    FOREIGN KEY (base_id) REFERENCES bases(id)
-);
-
-INSERT INTO bases (
-    id,
-    nome
-) VALUES
-(
-    1,
-    'Baia de Guanabara'
-),
-(
-    2,
-    'Baia de Sepetiba e Angra'
-),
-(
-    3,
-    'Porto do Forno'
-),
-(
-    4,
-    'Porto do Açu'
-);
+SET FOREIGN_KEY_CHECKS = 1;

@@ -1,4 +1,4 @@
-css.add-page {
+.add-page {
   width: auto;
   max-width: 1500px;
   min-width: 0;
@@ -6,7 +6,7 @@ css.add-page {
 
 .add-page > .page-header {
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 22px;
 }
 
 .item-form {
@@ -19,59 +19,58 @@ css.add-page {
 }
 
 .movement-tabs {
-  display: flex;
-  width: 100%;
-  max-width: 1000px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e9e9e8;
 }
 
 .movement-tab {
   position: relative;
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 40px;
+  padding: 0 22px;
   border: 0;
+  border-radius: 7px;
   background: transparent;
-  color: var(--muted);
+  color: #3d3d3d;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .movement-tab:hover {
+  background: #dcdcdb;
   color: var(--text);
 }
 
 .movement-tab.active {
-  color: var(--red);
-}
-
-.movement-tab.active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--red);
-  content: "";
+  background: var(--black);
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .form-card {
   min-width: 0;
-  padding: 26px 28px 30px;
+  overflow: hidden;
+  padding: 0 28px 26px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
 }
 
 .form-card-heading {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: 26px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #eeeeee;
+  margin: 0 -28px 26px;
+  padding: 20px 28px;
+  border-bottom: 0;
+  background: var(--black);
 }
 
 .form-step {
@@ -82,22 +81,24 @@ css.add-page {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: #fbeff2;
-  color: var(--red);
+  background: var(--red);
+  color: #ffffff;
+  font-family: var(--font-title);
   font-size: 14px;
   font-weight: 800;
 }
 
 .form-card-heading h2 {
-  margin: 0 0 5px;
-  color: var(--text);
-  font-size: 17px;
+  margin: 0 0 2px;
+  color: #ffffff;
+  font-family: var(--font-title);
+  font-size: 18px;
   font-weight: 700;
 }
 
 .form-card-heading p {
   margin: 0;
-  color: var(--muted);
+  color: #bdbdbd;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -105,14 +106,14 @@ css.add-page {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 22px;
+  gap: 22px;
 }
 
 .form-field {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .field-full {
@@ -120,9 +121,10 @@ css.add-page {
 }
 
 .form-field label {
-  color: #303030;
-  font-size: 13px;
-  font-weight: 650;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .form-field label span,
@@ -137,8 +139,8 @@ css.add-page {
   min-width: 0;
   height: 46px;
   padding: 0 13px;
-  border: 1px solid #d8d8d8;
-  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
   outline: none;
   background: var(--surface);
   color: var(--text);
@@ -150,13 +152,13 @@ css.add-page {
 }
 
 .form-field input::placeholder {
-  color: #a0a0a0;
+  color: #8a8a8a;
 }
 
 .form-field input:focus,
 .form-field select:focus {
   border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(164, 19, 60, 0.1);
+  box-shadow: 0 0 0 3px rgba(185, 15, 52, 0.12);
 }
 
 .form-field small {
@@ -173,8 +175,8 @@ css.add-page {
   min-width: 0;
   height: 46px;
   overflow: hidden;
-  border: 1px solid #d8d8d8;
-  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
   background: var(--surface);
   transition:
     border-color 0.2s,
@@ -183,19 +185,19 @@ css.add-page {
 
 .input-with-prefix:focus-within {
   border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(164, 19, 60, 0.1);
+  box-shadow: 0 0 0 3px rgba(185, 15, 52, 0.12);
 }
 
 .input-with-prefix > span {
   display: flex;
   align-items: center;
   align-self: stretch;
-  padding: 0 13px;
-  border-right: 1px solid #e5e5e5;
-  background: #f7f7f7;
-  color: #666666;
+  padding: 0 14px;
+  border-right: 0;
+  background: var(--black);
+  color: #ffffff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .input-with-prefix input {
@@ -215,7 +217,9 @@ css.add-page {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 20px 0 8px;
+  margin-top: 6px;
+  padding: 18px 0 0;
+  border-top: 1px solid #ededed;
 }
 
 .form-actions > p {
@@ -232,11 +236,12 @@ css.add-page {
 }
 
 .form-actions .button {
-  min-height: 43px;
+  min-height: 44px;
 }
 
 .form-message {
-  padding: 13px 16px;
+  margin-top: 18px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -250,7 +255,12 @@ css.add-page {
 
 @media (max-width: 1000px) {
   .form-card {
-    padding: 24px 20px;
+    padding: 0 20px 22px;
+  }
+
+  .form-card-heading {
+    margin: 0 -20px 22px;
+    padding: 18px 20px;
   }
 }
 
@@ -261,7 +271,13 @@ css.add-page {
   }
 
   .movement-tabs {
+    display: flex;
     max-width: 100%;
+  }
+
+  .movement-tab {
+    flex: 1;
+    padding: 0 10px;
   }
 
   .form-grid {

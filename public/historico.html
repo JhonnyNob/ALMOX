@@ -19,31 +19,34 @@
     <div class="app-layout">
       <aside class="sidebar">
         <div class="brand">
-          <h1>ALMOX</h1>
-          <p>Controle de almoxarifado</p>
+          <div>
+            <h1>ALMOX</h1>
+            <p>Controle de almoxarifado</p>
+          </div>
         </div>
 
         <nav class="main-navigation" aria-label="Navegação principal">
           <a href="index.html" class="nav-link">
-            <span class="nav-icon" aria-hidden="true"> ▣ </span>
-            Estoque
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+            <span>Dashboard</span>
           </a>
-
           <a href="adicionar.html" class="nav-link">
-            <span class="nav-icon" aria-hidden="true"> ＋ </span>
-            Movimentar estoque
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg></span>
+            <span>Movimentar estoque</span>
           </a>
-
+          <a href="gerenciar.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+            <span>Gerenciar Itens</span>
+          </a>
+          <a href="pastas.html" class="nav-link">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <span>Pastas</span>
+          </a>
           <a href="historico.html" class="nav-link active" aria-current="page">
-            <span class="nav-icon" aria-hidden="true"> ↻ </span>
-            Histórico
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span>Histórico</span>
           </a>
         </nav>
-
-        <div class="sidebar-footer">
-          <p>ALMOX</p>
-          <span>Controle de estoque</span>
-        </div>
       </aside>
 
       <main class="main-content">
@@ -54,7 +57,7 @@
             <h2>Histórico de movimentações</h2>
 
             <p class="page-description">
-              Consulte as entradas e saídas realizadas no estoque.
+              Consulte as entradas, saídas e devoluções realizadas no estoque.
             </p>
           </div>
 
@@ -62,6 +65,7 @@
             <select id="exportar-tipo" class="form-control">
               <option value="entrada">Entradas</option>
               <option value="saida">Saídas</option>
+              <option value="devolucao">Devoluções</option>
             </select>
 
             <select id="exportar-formato" class="form-control">
@@ -95,7 +99,7 @@
                 type="search"
                 id="busca-entradas"
                 class="search-input"
-                placeholder="Buscar por PN, nome, NF ou tipo..."
+                placeholder="Buscar por PN ou nome..."
                 autocomplete="off"
               />
             </label>
@@ -128,20 +132,17 @@
               <thead>
                 <tr>
                   <th>Data e hora</th>
-                  <th>NF</th>
                   <th>ITEM</th>
                   <th>PN</th>
-                  <th>TIPO</th>
                   <th class="text-right">QTD</th>
-                  <th class="text-right">VLR UNIT</th>
-                  <th class="text-right">VLR TOTAL</th>
-                  <th>BASE</th>
+                  <th class="text-right">VALOR UNIT</th>
+                  <th class="text-right">VALOR TOTAL</th>
                 </tr>
               </thead>
 
               <tbody id="lista-entradas">
                 <tr>
-                  <td colspan="9" class="empty-state">
+                  <td colspan="6" class="empty-state">
                     <div class="empty-state-icon">↻</div>
                     <strong>Carregando entradas...</strong>
                     <p>Aguarde enquanto as entradas são carregadas.</p>
@@ -171,7 +172,7 @@
                 type="search"
                 id="busca-saidas"
                 class="search-input"
-                placeholder="Buscar por PN, nome, centro ou base..."
+                placeholder="Buscar por PN ou nome..."
                 autocomplete="off"
               />
             </label>
@@ -193,6 +194,15 @@
 
               <input type="date" id="data-final-saidas" class="form-control" />
             </div>
+
+            <button
+              type="button"
+              id="btn-abaixo-minimo"
+              class="button button-primary"
+              aria-pressed="false"
+            >
+              Abaixo do mínimo
+            </button>
           </div>
 
           <div class="table-container">
@@ -202,19 +212,17 @@
                   <th>Data e hora</th>
                   <th>ITEM</th>
                   <th>PN</th>
-                  <th>TIPO</th>
                   <th class="text-right">QTD</th>
-                  <th class="text-right">VLR UNIT</th>
-                  <th class="text-right">VLR TOTAL</th>
-                  <th>PRAT</th>
-                  <th>CENTRO DE CONSUMO</th>
-                  <th>BASE</th>
+                  <th class="text-right">VALOR UNIT</th>
+                  <th class="text-right">VALOR TOTAL</th>
+                  <th class="text-right coluna-minimo" hidden>ESTOQUE</th>
+                  <th class="text-right coluna-minimo" hidden>MÍN</th>
                 </tr>
               </thead>
 
               <tbody id="lista-saidas">
                 <tr>
-                  <td colspan="10" class="empty-state">
+                  <td colspan="6" class="empty-state">
                     <div class="empty-state-icon">↻</div>
                     <strong>Carregando saídas...</strong>
                     <p>Aguarde enquanto as saídas são carregadas.</p>
@@ -226,6 +234,79 @@
 
           <div class="table-footer">
             <span id="contador-saidas"> Aguardando dados das saídas </span>
+          </div>
+        </section>
+
+        <section class="inventory-section">
+          <div class="inventory-toolbar">
+            <div>
+              <h3>Devoluções</h3>
+
+              <p>Materiais que voltaram para o estoque.</p>
+            </div>
+
+            <label class="search-wrapper">
+              <span aria-hidden="true"> ⌕ </span>
+
+              <input
+                type="search"
+                id="busca-devolucoes"
+                class="search-input"
+                placeholder="Buscar por PN ou nome..."
+                autocomplete="off"
+              />
+            </label>
+          </div>
+
+          <div class="inventory-toolbar">
+            <div>
+              <label for="data-inicial-devolucoes"> Data inicial </label>
+
+              <input
+                type="date"
+                id="data-inicial-devolucoes"
+                class="form-control"
+              />
+            </div>
+
+            <div>
+              <label for="data-final-devolucoes"> Data final </label>
+
+              <input
+                type="date"
+                id="data-final-devolucoes"
+                class="form-control"
+              />
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th>Data e hora</th>
+                  <th>ITEM</th>
+                  <th>PN</th>
+                  <th class="text-right">QTD</th>
+                  <th class="text-right">VALOR UNIT</th>
+                  <th class="text-right">VALOR TOTAL</th>
+                </tr>
+              </thead>
+
+              <tbody id="lista-devolucoes">
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    <div class="empty-state-icon">↻</div>
+                    <strong>Carregando devoluções...</strong>
+                    <p>Aguarde enquanto as devoluções são carregadas.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="contador-devolucoes"> Aguardando dados das devoluções </span>
           </div>
         </section>
 

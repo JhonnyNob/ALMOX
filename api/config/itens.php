@@ -5,34 +5,23 @@ require_once __DIR__ . '/db.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    $stmt = $pdo->query("
+    // Uma linha por item; o estoque soma todas as bases.
+    $dados = $pdo->query("
         SELECT
             p.id,
             p.pn,
             p.nome,
-            p.tipo,
-            COALESCE(e.quantidade, 0) AS quantidade,
-            e.nf,
-            e.data,
-            e.uf,
-            e.vlr_unit,
-            e.vlr_total,
-            e.prat,
-            e.max,
-            e.min,
-            e.base_id,
-            b.nome AS base
+            COALESCE(SUM(e.quantidade), 0) AS quantidade,
+            MAX(e.data) AS data,
+            p.custo AS vlr_unit,
+            COALESCE(SUM(e.quantidade), 0) * p.custo AS vlr_total,
+            p.estoque_minimo AS min
         FROM produtos p
         LEFT JOIN estoque e
             ON e.produto_id = p.id
-        LEFT JOIN bases b
-            ON b.id = e.base_id
-        ORDER BY
-            p.nome ASC,
-            b.nome ASC
-    ");
-
-    $dados = $stmt->fetchAll();
+        GROUP BY p.id
+        ORDER BY p.nome ASC
+    ")->fetchAll();
 
     echo json_encode([
         'sucesso' => true,
